@@ -1,0 +1,466 @@
+import sys
+import gc
+
+class University:
+    def __init__(self,university_name):
+        self.uni=university_name
+        self.students=[]
+    class Student:
+        def __init__(self,university,rno,n):
+            self.roll=rno
+            self.univ=university
+            self.name=n
+        def display_details(self):
+            print("Roll No:",self.roll,"Name:",self.name,"University Name:",self.univ)
+    def add_stu(self, rno, n):
+        # Accessing inner class via self.Student
+        student=self.Student(self.uni, rno, n)
+        self.students.append(student)
+        print("Reference count of student:",sys.getrefcount(student))
+        print("Reference Count of University:",sys.getrefcount(self))
+        return self.students
+
+    def remove_stu(self,roll):
+        for student in self.students:
+            if student.roll==roll:
+                print("Removing Student:",student.name)
+                self.students.remove(student)
+                return 1
+        print("Student not Found..")
+        return None
+
+    def display(self):
+        print("\nAll Students:")
+        for student in self.students:
+            student.display_details()
+uname=input("Enter University Name:")
+u=University(uname)
+n = int(input("Enter no of Students:"))
+for i in range(n):
+    print("\nEnter details of student",i+1)
+    roll = int(input("Enter Roll No:"))
+    name=input("Enter Name:")
+    u.add_stu(roll,name)
+u.display()
+r=int(input("Enter the roll no to be deleted:"))
+u.remove_stu(r)
+u.display()
+gc.collect()
+[25bcs140@mepcolinux py6]$python3 ex1.py
+Enter University Name:abc
+Enter no of Students:2
+
+Enter details of student 1
+Enter Roll No:1
+Enter Name:shree
+Reference count of student: 3
+Reference Count of University: 4
+
+Enter details of student 2
+Enter Roll No:2
+Enter Name:jeya
+Reference count of student: 3
+Reference Count of University: 4
+
+All Students:
+Roll No: 1 Name: shree University Name: abc
+Roll No: 2 Name: jeya University Name: abc
+Enter the roll no to be deleted:1
+Removing Student: shree
+
+All Students:
+Roll No: 2 Name: jeya University Name: abc
+[25bcs140@mepcolinux py6]$cat ex2.py
+import gc
+class Employee:
+    class Address:
+        def __init__(self, city, state, pin):
+            self.city = city
+            self.state = state
+            self.pc = pin
+        def display(self):
+            print("City:", self.city, "State:", self.state, "Pincode:", self.pc)
+
+    def __init__(self, id, name, city, state, pin):
+        self.id = id
+        self.name = name
+        self.add = Employee.Address(city, state, pin)
+
+    def display_EMP(self):
+        print("\nEmployee Details..")
+        print("Employee ID:", self.id)
+        print("Employee Name:", self.name)
+        print("Address:")
+        self.add.display()
+n = int(input("Enter no of employees: "))
+emp = []
+print("\n---Hiring Process---")
+for i in range(n):
+    print("\nDetails of Employee", i + 1)
+    emp_id = int(input("Enter id: "))
+    name = input("Enter name: ")
+    city = input("Enter city: ")
+    state = input("Enter state: ")
+    pin = input("Enter pincode: ")
+    emp.append(Employee(emp_id, name, city, state, pin))
+for e in emp:
+    e.display_EMP()
+print("\n---Resignation Process---")
+d = int(input("Employee ID to be deleted: "))
+f = 0
+for e in emp:
+    if e.id == d:
+        print("Removing employee", e.name)
+        emp.remove(e)
+        f = 1
+        break
+if not f:
+    print("Employee not found")
+gc.collect()
+print("\n---Remaining Employee---")
+for e in emp:
+    e.display_EMP()
+print("\ndeleting all employees")
+emp.clear()
+gc.collect()
+[25bcs140@mepcolinux py6]$python3 ex2.py
+Enter no of employees: 2
+
+---Hiring Process---
+
+Details of Employee 1
+Enter id: 1
+Enter name: aaru
+Enter city: chennai
+Enter state: TN
+Enter pincode: 2
+
+Details of Employee 2
+Enter id: 2
+Enter name: shree
+Enter city: chennai
+Enter state: TN
+Enter pincode: 2
+
+Employee Details..
+Employee ID: 1
+Employee Name: aaru
+Address:
+City: chennai State: TN Pincode: 2
+
+Employee Details..
+Employee ID: 2
+Employee Name: shree
+Address:
+City: chennai State: TN Pincode: 2
+
+---Resignation Process---
+Employee ID to be deleted: 1
+Removing employee aaru
+
+---Remaining Employee---
+
+Employee Details..
+Employee ID: 2
+Employee Name: shree
+Address:
+City: chennai State: TN Pincode: 2
+
+deleting all employees
+[25bcs140@mepcolinux py6]$cat ex3.py
+class Supplier:
+    c=0
+    def __init__(self,n):
+        self.name=n
+        Supplier.c+=1
+class Product:
+    c=0
+    class Specifications:
+        def __init__(self,cat):
+            self.category=cat
+    def __init__(self,n,supplier,cat):
+        self.name=n
+        self.supplier=supplier
+        self.specs=Product.Specifications(cat)
+        Product.c+=1
+    def display(self):
+        print("Product Name:",self.name)
+        print("Supplier:",self.supplier.name)
+        print("Category:",self.specs.category)
+n=int(input("Enter no of products:"))
+products=[]
+for i in range(n):
+    print("enter details of product",i+1 )
+    pname=input("Enter product name:")
+    sname=input("Enter supplier name:")
+    category=input("Enter category:")
+    s=Supplier(sname)
+    P=Product(pname,s,category)
+    products.append(P)
+print("\n---Product Details---")
+for p in products:
+    p.display()
+print("\nTotal Products:",Product.c)
+print("Total Suppliers:",Supplier.c)
+[25bcs140@mepcolinux py6]$python3 ex3.py
+Enter no of products:2
+enter details of product 1
+Enter product name:ball
+Enter supplier name:allwin sports
+Enter category:sports
+enter details of product 2
+Enter product name:milk
+Enter supplier name:aarukiya
+Enter category:dairy
+
+---Product Details---
+Product Name: ball
+Supplier: allwin sports
+Category: sports
+Product Name: milk
+Supplier: aarukiya
+Category: dairy
+
+Total Products: 2
+Total Suppliers: 2
+[25bcs140@mepcolinux py6]$cat ex4.py
+import gc
+import sys
+
+class University:
+    def __init__(self, university_name):
+        self.university_name = university_name
+        self.students = []
+
+    # Inner Class
+    class Student:
+        def __init__(self, rollno, name, university):
+            self.rollno = rollno
+            self.name = name
+            self.university = university
+
+        def display_details(self):
+            print(f"Roll No: {self.rollno}, Name: {self.name}, University: {self.university.university_name}")
+
+    # Add Student
+    def add_student(self):
+        rollno = int(input("\nEnter Roll Number: "))
+        name = input("Enter Name: ")
+
+        student = self.Student(rollno, name, self) #student -> reference
+        self.students.append(student)
+
+        print(f"\nStudent {name} added.")
+        print("Reference count:", sys.getrefcount(student))
+
+    # Remove Student
+    def remove_student(self):
+        rollno = int(input("\nEnter Roll Number to remove: "))
+        for student in self.students:
+            if student.rollno == rollno:
+                print(f"\nRemoving student {student.name}")
+                print("Reference count before deletion:", sys.getrefcount(student))
+
+                self.students.remove(student)
+                del student
+
+                gc.collect()
+                print("\nGarbage collection done.")
+                return
+        print("\nStudent not found....")
+
+    # Display All Students
+    def display_all(self):
+        if not self.students:
+            print("No students available....")
+        else:
+            print(f"\nStudents in {self.university_name}:")
+            for s in self.students:
+                s.display_details()
+
+# Main Program
+print("\n\tADDING AND REMOVING STUDENTS....\n")
+uname = input("Enter University Name: ")
+u = University(uname)
+
+while True:
+    print("\n1. Add Student")
+    print("2. Remove Student")
+    print("3. Display All Students")
+    print("4. Exit\n")
+
+    choice = input("Enter your choice: ")
+
+    if choice == '1':
+        u.add_student()
+    elif choice == '2':
+        u.remove_student()
+    elif choice == '3':
+        u.display_all()
+    elif choice == '4':
+        print("Exiting program...")
+        break
+    else:
+        print("Invalid choice")
+
+[25bcs140@mepcolinux py6]$python3 ex4.py
+
+        ADDING AND REMOVING STUDENTS....
+
+Enter University Name: abc
+
+1. Add Student
+2. Remove Student
+3. Display All Students
+4. Exit
+
+Enter your choice: 1
+
+Enter Roll Number: 1
+Enter Name: aaru
+
+Student aaru added.
+Reference count: 3
+
+1. Add Student
+2. Remove Student
+3. Display All Students
+4. Exit
+
+Enter your choice: 2
+
+Enter Roll Number to remove: 1
+
+Removing student aaru
+Reference count before deletion: 3
+
+Garbage collection done.
+
+1. Add Student
+2. Remove Student
+3. Display All Students
+4. Exit
+
+Enter your choice:
+Invalid choice
+
+1. Add Student
+2. Remove Student
+3. Display All Students
+4. Exit
+
+Enter your choice: 4
+Exiting program...
+[25bcs140@mepcolinux py6]$cat ex5.py
+import sys
+import gc
+
+class Company:
+    def __init__(self, cname):
+        self.cname = cname
+        self.employees = []   # empty list
+
+    class Employee:
+        def __init__(self, emp_id, emp_name, company):
+            self.emp_id = emp_id
+            self.emp_name = emp_name
+            self.company = company   # reference to Company
+
+        def display_details(self):
+            print(f"Employee ID: {self.emp_id}, Name: {self.emp_name}, Company: {self.company.cname}")
+
+    def add_employee(self, emp_id, emp_name):
+        emp = Company.Employee(emp_id, emp_name, self)
+        self.employees.append(emp)
+
+        print(f"\nEmployee {emp_name} hired.")
+        print("Employee reference count:", sys.getrefcount(emp))
+        print("Company reference count:", sys.getrefcount(self))
+
+    def remove_employee(self, emp_id):
+        for emp in self.employees:
+            if emp.emp_id == emp_id:
+                print(f"\nRemoving Employee {emp.emp_name}")
+                print("Reference count before deletion:", sys.getrefcount(emp))
+
+                self.employees.remove(emp)
+                del emp
+
+                gc.collect()
+                print("Garbage collection done.")
+                return
+
+        print("Employee not found")
+    def display_all(self):
+        if not self.employees:
+            print("No employees in the company.")
+        else:
+            print(f"\nEmployees in {self.cname}:")
+            for emp in self.employees:
+                emp.display_details()
+
+print("\n\tDISPLAYING EMPLOYEE DETAILS....\n")
+cname = input("Enter Company Name: ")
+company = Company(cname)
+
+num_employees = int(input("Enter number of employees: "))
+
+for i in range(num_employees):
+    print(f"\nEnter details of employee {i+1}...\n")
+    emp_id = int(input("Enter Employee ID: "))
+    emp_name = input("Enter Employee Name: ")
+    company.add_employee(emp_id, emp_name)
+
+print("\n--- Employee Details Before Removal ---")
+company.display_all()
+
+remove_count = int(input("\nEnter number of employees to remove: "))
+
+for i in range(remove_count):
+    emp_id = int(input("Enter Employee ID to remove: "))
+    company.remove_employee(emp_id)
+
+print("\n--- Employee Details After Removal ---")
+company.display_all()
+[25bcs140@mepcolinux py6]$python3 ex5.py
+
+        DISPLAYING EMPLOYEE DETAILS....
+
+Enter Company Name: abc
+Enter number of employees: 2
+
+Enter details of employee 1...
+
+Enter Employee ID: 1
+Enter Employee Name: aaru
+
+Employee aaru hired.
+Employee reference count: 3
+Company reference count: 5
+
+Enter details of employee 2...
+
+Enter Employee ID: 2
+Enter Employee Name: jeya
+
+Employee jeya hired.
+Employee reference count: 3
+Company reference count: 6
+
+--- Employee Details Before Removal ---
+
+Employees in abc:
+Employee ID: 1, Name: aaru, Company: abc
+Employee ID: 2, Name: jeya, Company: abc
+
+Enter number of employees to remove: 1
+Enter Employee ID to remove: 2
+
+Removing Employee shree
+Reference count before deletion: 3
+Garbage collection done.
+
+--- Employee Details After Removal ---
+
+Employees in abc:
+Employee ID: 1, Name: aaru, Company: abc
